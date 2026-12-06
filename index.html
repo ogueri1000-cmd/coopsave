@@ -77,6 +77,8 @@ details ul{margin:0 0 12px;padding-left:18px;font-size:14px;color:var(--mute)}de
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;font-size:14px;z-index:30}
 .flex{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .pn{width:64px;height:64px;border-radius:6px;border:1px dashed var(--mute);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mute);overflow:hidden}
+  .n7 button{font-size:10.5px}
+  .off{background:var(--gold2);color:#7A5300;font-size:13px;padding:8px 16px;border-bottom:1px solid var(--line)}
 @media (prefers-reduced-motion:no-preference){.toast{animation:up .2s}@keyframes up{from{opacity:0;transform:translate(-50%,8px)}}}
 </style></head><body>
 <div id="app"></div>
@@ -96,7 +98,7 @@ const PLANS={daily:1000,weekly:5000,monthly:10000,yearly:100000};
 const MIN_YEAR=100000,RATE=0.2,TV=2;
 const K='coopsave.v1';
 const TERMS=[
-["1. Membership",["Open to adults who complete registration with a valid passport photo and a working phone number.","A unique registration number is generated automatically and can't be changed.","Admin may decline or suspend a membership where details are false or unclear."]],
+["1. Membership",["Open to adults who complete registration with a valid passport photo and a working phone number.","A unique registration number is generated automatically and can't be changed.","Each member holds one account, tied to one email address. An email address cannot be used for a second account.","Other packages (Solar package, Assets: Land, Assets: Equipment) are requested in the app and become available only after Admin approves each request.","Admin may decline or suspend a membership where details are false or unclear."]],
 ["2. Contributions",["Each member picks one plan at registration, with a minimum fixed amount per period: daily ₦1,000, weekly ₦5,000, monthly ₦10,000, yearly ₦100,000.","A plan change needs Admin approval and applies from the next period."]],
 ["3. Payments and receipts",["Payment is made outside the app, by bank transfer to the cooperative's account.","Upload a clear receipt showing the amount, date, and reference, and select the period being paid.","A payment counts only after Admin confirms it. Receipts are normally reviewed within 2 working days.","A rejected receipt shows the reason, and you may upload a corrected one.","Duplicate, altered, or unclear receipts may be rejected."]],
 ["4. Deficits and penalties",["A deficit is the planned contribution minus confirmed payments for the period.","Deficits carry forward and show on your account.","Contributions for a month are due by the end of that month.","A late-payment charge of ₦200 applies for each month a contribution remains overdue, counted after a grace period of 5 days.","Late charges are paid separately from contributions and do not count as savings."]],
@@ -105,10 +107,11 @@ const TERMS=[
 ["7. Privacy",["Passport photos, phone numbers, and receipts are used only to run the cooperative and are visible only to Admin and the member.","WhatsApp contact is used for account matters only."]],
 ["8. Withdrawal and exit",["A member may exit with 7 days' written notice.","Confirmed contributions are refunded less any deficit and charges. Dividends for the current year are paid only if eligibility was met."]],
 ["9. Disputes and changes",["Queries go first through the in-app comment section, then to Admin, then to the CoopSAVE Executive.","Terms may be updated with 30 days' notice. Continued use means acceptance."]],
-["10. Loans",["A member may apply for a loan when they are active, have been registered for at least 6 months, have no unpaid deficit, and have no other running loan.","The maximum loan is 3 times the member's confirmed savings on the application date.","Each loan needs 2 guarantors, who must be active members and must accept the request in the app before Admin reviews it.","Interest is 10% of the amount borrowed. It is deducted in full at source, so the member receives the amount borrowed less the interest.","The member repays the full amount borrowed in equal monthly installments over a period of up to 12 months.","A loan counts only after Admin approves it and records the payout date. The payout date sets the due dates.","Installments are paid by transfer with a receipt, and count only after Admin confirms them.","A late-payment charge of ₦1,000 applies for each month an installment remains overdue.","If an installment stays unpaid for 30 days after its due date, the cooperative may recover the balance from the member's savings and dividend, and then from the 2 guarantors, who share the remainder equally.","Interest already deducted is not refunded if the member repays early."]]
+["10. Loans",["A member may apply for a loan when they are active, have been registered for at least 6 months, have no unpaid deficit, and have no other running loan.","The maximum loan is 3 times the member's confirmed savings on the application date.","Each loan needs 2 guarantors, who must be active members and must accept the request in the app before Admin reviews it.","Interest is 10% of the amount borrowed. It is deducted in full at source, so the member receives the amount borrowed less the interest.","The member repays the full amount borrowed in equal monthly installments over a period of up to 12 months.","A loan counts only after Admin approves it and records the payout date. The payout date sets the due dates.","Installments are paid by transfer with a receipt, and count only after Admin confirms them.","A late-payment charge of ₦1,000 applies for each month an installment remains overdue.","If an installment stays unpaid for 30 days after its due date, the cooperative may recover the balance from the member's savings and dividend, and then from the 2 guarantors, who share the remainder equally.","Interest already deducted is not refunded if the member repays early."]],
+["11. Saving schemes (Solar and Assets)",["The Solar package and the Assets packages (Land, Equipment) run as saving schemes with partner merchants and agencies. Members save toward a goal item at a discounted price.","Each scheme states its partner, the item, the full price, the discounted target, the minimum deposit, the exit fee, the closing date for joining, and the target date.","A member can join a scheme only after Admin has approved the package for them.","A member may pay any amount at or above the minimum deposit until the discounted target is reached. A smaller final payment is allowed to complete the target.","Scheme payments are made by transfer with a receipt, and count only after Admin confirms them.","Scheme savings are kept apart from Thrift savings. They do not count toward the Thrift loan limit or the dividend.","A member who has fully paid the discounted target is a deserving member. Admin arranges handover of the item with the partner and records the date.","A member who leaves a scheme early receives their confirmed savings less the exit fee stated on the scheme, once Admin processes the exit.","No late-payment charge applies to scheme payments."]]
 ];
 
-let D={members:[],receipts:[],comments:[],loans:[],names:{},cfg:{bank:'',adminWa:'',surplus:0},session:null};
+let D={members:[],receipts:[],comments:[],loans:[],schemes:[],sm:[],names:{},cfg:{bank:'',adminWa:'',surplus:0},session:null};
 const S={auth:'in',tab:'home',edit:null,zoom:null,pass:null,rcpt:null};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isC=r=>!r.kind||r.kind==='contribution';
@@ -158,12 +161,10 @@ function setAuth(a){S.auth=a;S.pass=null;render()}
 function pickPass(el){const f=el.files[0];if(!f)return;img(f,500,d=>{S.pass=d;$('#pv').innerHTML=`<img src="${d}" style="width:100%;height:100%;object-fit:cover" alt="Passport preview">`})}
 function fail(t){$('#err').textContent=t}
 function shell(inner,tabs,who){
-  return`<header><span class="brand sm">Coop<b>SAVE</b></span><span class="who">${esc(who)}<button class="lnk" onclick="refreshNow()">Refresh</button><button class="lnk" onclick="logout()">Sign out</button></span></header><main>${inner}</main><nav>${tabs.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</nav>${S.zoom?`<div class="ov" onclick="S.zoom=null;render()"><img src="${S.zoom}" alt="Full size"></div>`:''}`;
+  return`<header><span class="brand sm">Coop<b>SAVE</b></span><span class="who">${esc(who)}<button class="lnk" onclick="refreshNow()">Refresh</button><button class="lnk" onclick="logout()">Sign out</button></span></header>${S.offline?`<div class="off">Offline. Showing your account as of ${dt(D.updated)} ${tm(D.updated)}. Uploads and requests need a connection.</div>`:''}<main>${inner}</main><nav${tabs.length>6?' class="n7"':''}>${tabs.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</nav>${S.zoom?`<div class="ov" onclick="S.zoom=null;render()"><img src="${S.zoom}" alt="Full size"></div>`:''}`;
 }
 function stat(r){return r.status==='confirmed'?`<span class="tag2 t-ok">Confirmed</span>`:r.status==='rejected'?`<span class="tag2 t-bad">Rejected</span>`:`<span class="tag2 t-wait">Awaiting review</span>`}
 function feedback(r){return r.status==='confirmed'?`Payment received and confirmed on ${dt(r.at)}.`:r.status==='rejected'?`Not accepted: ${esc(r.reason)}. Upload a corrected receipt.`:'Receipt received. Admin will review it within 2 working days.'}
-function zoom(id){const r=D.receipts.find(x=>x.id===id);S.zoom=r.img;render()}
-
 function homeView(m){
   const L=ledger(m),mine=D.receipts.filter(r=>r.reg===m.reg&&r.kind!=='loan').sort((a,b)=>b.ts-a.ts),pct=L.exp?Math.min(100,L.paid/L.exp*100):100;
   const th=D.comments.filter(c=>c.reg===m.reg).sort((a,b)=>a.ts-b.ts);
@@ -181,7 +182,7 @@ function payView(m){
   const mine=D.receipts.filter(r=>r.reg===m.reg&&r.kind!=='loan').sort((a,b)=>b.ts-a.ts),now=new Date(),cp=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
   return`<h2>Make a payment</h2><div class="card"><div class="mute">Pay this account by bank transfer</div><pre style="margin:6px 0 0;font:inherit;white-space:pre-wrap">${esc(D.cfg.bank)}</pre></div>
   <p class="mute">Your ${m.plan} minimum is ${N(PLANS[m.plan])}. After paying, upload the receipt below.</p>
-  <label for="pt">Paying for</label><select id="pt"><option value="contribution">Contribution</option><option value="charge">Late charges (${N(ledger(m).chDue)} owed)</option></select>
+  <label for="pt">Paying for</label><select id="pt"><option value="contribution">Contribution</option><option value="charge">Late charges (${N(ledger(m).chDue)} owed)</option>${mySm(m).filter(x=>x.status==='active'&&schemeOf(x.scheme)&&smSaved(x.id)+smPend(x.id)<schemeOf(x.scheme).target).map(x=>`<option value="scheme:${x.id}">Scheme: ${esc(schemeOf(x.scheme).name)}</option>`).join('')}</select>
   <label for="pa">Amount paid (₦)</label><input id="pa" type="number" inputmode="numeric" min="1">
   <label for="pm">Period this covers</label><input id="pm" type="month" value="${cp}">
   <label for="pf">Transaction receipt</label><input id="pf" type="file" accept="image/*" onchange="pickR(this)"><div id="rp" style="margin-top:8px"></div>
@@ -218,15 +219,6 @@ function rcView(){
   const L=[...D.receipts].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.ts-a.ts);
   return`<h2>Receipts</h2>${L.length?L.map(r=>{const m=mem(r.reg)||{name:r.reg};return`<div class="card"><div class="flex"><b>${esc(m.name)}</b>${stat(r)}</div><div class="mute">${esc(r.reg)} · ${rl(r)} · sent ${dt(r.ts)}</div><div class="flex" style="margin:8px 0"><b class="num" style="font-size:20px">${N(r.amount)}</b><img class="thumb" src="${r.img}" alt="Receipt" onclick="zoom('${r.id}')"></div>${r.status==='pending'?`<input id="rs_${r.id}" placeholder="Reason, if rejecting"><div class="err" id="e_${r.id}"></div><div class="flex" style="justify-content:flex-start"><button class="btn sm" onclick="decide('${r.id}',true)">Confirm</button><button class="btn sm red" onclick="decide('${r.id}',false)">Reject</button></div>`:r.status==='rejected'?`<div class="fb">Reason: ${esc(r.reason)}</div>`:''}</div>`}).join(''):`<p class="mute">No receipts yet. Uploads from members appear here for review.</p>`}`;
 }
-function mbView(){
-  if(S.edit){const m=mem(S.edit);
-    return`<button class="lnk" onclick="go('mb')">Back to members</button><h2 style="margin-top:10px">${esc(m.reg)}</h2><div class="flex" style="justify-content:flex-start"><img class="thumb" src="${m.passport}" alt="Passport" onclick="zoomP('${m.reg}')"><span class="mute">Joined ${dt(m.joined)}<br>Terms accepted ${dt(m.terms.at)}</span></div>
-    <label for="en">Full name</label><input id="en" value="${esc(m.name)}"><label for="ep">Phone</label><input id="ep" type="tel" value="${esc(m.phone)}"><label class="cb"><input type="checkbox" id="ew" ${m.wa?'checked':''}> On WhatsApp</label>
-    <label for="el">Plan</label><select id="el">${Object.keys(PLANS).map(k=>`<option value="${k}" ${k===m.plan?'selected':''}>${k} · ${N(PLANS[k])}</option>`).join('')}</select>
-    <label for="es">Status</label><select id="es"><option value="active" ${m.status==='active'?'selected':''}>Active</option><option value="suspended" ${m.status==='suspended'?'selected':''}>Suspended</option></select>
-    <div class="err" id="err"></div><button class="btn" onclick="saveM('${m.reg}')">Save changes</button>${m.wa&&wa(m.phone)?`<a class="btn alt" href="${wa(m.phone,'Hello '+m.name+', this is CoopSAVE Admin. ')}" target="_blank" rel="noopener">Message on WhatsApp</a>`:''}`}
-  return`<h2>Members</h2>${D.members.length?D.members.map(m=>`<div class="card" onclick="S.edit='${m.reg}';render()" style="cursor:pointer"><div class="flex" style="justify-content:flex-start"><img class="thumb" src="${m.passport}" alt=""><div style="flex:1"><b>${esc(m.name)}</b><div class="mute">${esc(m.reg)} · ${m.plan}</div></div><span class="tag2 ${m.status==='active'?'t-ok':'t-bad'}">${m.status==='active'?'Active':'Suspended'}</span></div></div>`).join(''):`<p class="mute">No members yet.</p>`}`;
-}
 function zoomP(r){S.zoom=mem(r).passport;render()}
 function dvView(){
   const L=divs(),y=new Date().getFullYear();
@@ -241,7 +233,7 @@ function qrView(){
 }
 const LOAN={cap:3,rate:0.10,maxM:12,minReg:6,fee:1000,recDays:30};
 const OPEN=['guarantors','review','approved','active'];
-const rl=r=>r.kind==='loan'?'Loan installment '+r.inst:(r.kind==='charge'?'Late charges · ':'')+MN[+r.period.slice(5)-1]+' '+r.period.slice(0,4);
+const rl=r=>r.kind==='scheme'?'Scheme · '+(((schemeOf((D.sm.find(x=>x.id===r.sm)||{}).scheme))||{}).name||'deposit'):r.kind==='loan'?'Loan installment '+r.inst:(r.kind==='charge'?'Late charges · ':'')+MN[+r.period.slice(5)-1]+' '+r.period.slice(0,4);
 const savings=m=>D.receipts.filter(r=>r.reg===m.reg&&isC(r)&&r.status==='confirmed').reduce((s,r)=>s+r.amount,0);
 const openLoan=m=>D.loans.find(l=>l.reg===m.reg&&OPEN.includes(l.status));
 const nm=r=>(mem(r)||{name:D.names[r]||r}).name;
@@ -307,20 +299,23 @@ const toBlob=async d=>await (await fetch(d)).blob();
 async function urls(bucket,paths){paths=[...new Set(paths.filter(Boolean))];if(!paths.length)return{};const r=await sb.storage.from(bucket).createSignedUrls(paths,3600);if(r.error)throw r.error;const o={};(r.data||[]).forEach(x=>{if(x.signedUrl)o[x.path]=x.signedUrl});return o}
 async function loadAll(){
   const q=t=>sb.from(t).select('*');
-  const rs=await Promise.all([q('profiles'),q('receipts'),q('comments'),q('loans'),q('loan_guarantors'),q('installments'),q('dividends'),q('config'),sb.rpc('member_names')]);
+  const rs=await Promise.all([q('profiles'),q('receipts'),q('comments'),q('loans'),q('loan_guarantors'),q('installments'),q('dividends'),q('config'),sb.rpc('member_names'),q('member_packages'),q('schemes'),q('scheme_members')]);
   const bad=rs.find(r=>r.error);if(bad)throw bad.error;
-  const [P,R,C,L,G,I,V,CF,NM]=rs.map(r=>r.data||[]);
+  const [P,R,C,L,G,I,V,CF,NM,MP,SC,SM]=rs.map(r=>r.data||[]);
   const byId={};[...P.map(p=>({id:p.id,reg_no:p.reg_no,name:p.name})),...NM].forEach(x=>byId[x.id]=x);
   D.names={};Object.values(byId).forEach(x=>D.names[x.reg_no]=x.name);
   const rg=id=>byId[id]&&byId[id].reg_no,y=new Date().getFullYear();
   const pu=await urls('passports',P.map(p=>p.passport_path)),ru=await urls('receipts',R.map(r=>r.receipt_path));
-  D.members=P.filter(p=>p.role!=='admin').map(p=>{const dv=V.find(v=>v.member_id===p.id&&v.year===y);return{id:p.id,reg:p.reg_no,name:p.name,phone:p.phone,wa:p.whatsapp,plan:p.plan,joined:p.joined_at,status:p.status,passport:pu[p.passport_path]||'',terms:{v:p.terms_version,at:p.terms_accepted_at},div:dv?{y,amt:+dv.amount}:null}});
-  D.receipts=R.map(r=>({id:r.id,reg:rg(r.member_id),kind:r.kind,loan:r.loan_id,inst:r.installment_no,amount:+r.amount,period:r.period||'',img:ru[r.receipt_path]||'',ts:Date.parse(r.created_at),status:r.status,reason:r.reason||'',at:r.reviewed_at?Date.parse(r.reviewed_at):null}));
+  D.members=P.filter(p=>p.role!=='admin').map(p=>{const dv=V.find(v=>v.member_id===p.id&&v.year===y);return{id:p.id,reg:p.reg_no,name:p.name,phone:p.phone,wa:p.whatsapp,plan:p.plan,joined:p.joined_at,status:p.status,passport:pu[p.passport_path]||'',terms:{v:p.terms_version,at:p.terms_accepted_at},div:dv?{y,amt:+dv.amount}:null,pk:Object.fromEntries(MP.filter(x=>x.member_id===p.id).map(x=>[x.package,x.status]))}});
+  D.receipts=R.map(r=>({id:r.id,reg:rg(r.member_id),kind:r.kind,loan:r.loan_id,inst:r.installment_no,amount:+r.amount,period:r.period||'',sm:r.scheme_member_id,img:ru[r.receipt_path]||'',ts:Date.parse(r.created_at),status:r.status,reason:r.reason||'',at:r.reviewed_at?Date.parse(r.reviewed_at):null}));
   D.comments=C.map(c=>({id:c.id,reg:rg(c.member_id),from:c.author,text:c.body,ts:Date.parse(c.created_at)}));
   D.loans=L.map(l=>{const ins=I.filter(i=>i.loan_id===l.id).sort((a,b)=>a.n-b.n);return{id:l.id,reg:rg(l.member_id),amount:+l.amount,months:l.months,interest:+l.interest,net:+l.net_paid_out,status:l.status,reason:l.reason||'',ts:Date.parse(l.created_at),payout:l.payout_date?new Date(l.payout_date+'T12:00:00').toISOString():null,g:G.filter(g=>g.loan_id===l.id).map(g=>({reg:rg(g.guarantor_id),ok:g.accepted})),sched:ins.length?ins.map(i=>({n:i.n,due:new Date(i.due_date+'T12:00:00').toISOString(),amt:+i.amount,paid:!!i.paid_at,at:i.paid_at?Date.parse(i.paid_at):null})):null}});
   const c=CF[0]||{};D.cfg={bank:c.bank_details||'',adminWa:c.admin_whatsapp||'',surplus:+c.declared_surplus||0};
+  D.pkreq=MP.filter(x=>x.status==='requested').map(x=>{const m=D.members.find(z=>z.id===x.member_id);return{id:x.member_id,reg:m?m.reg:'',name:m?m.name:'',pkg:x.package,at:Date.parse(x.requested_at)}});
+  D.schemes=SC.map(x=>({id:x.id,pkg:x.package,name:x.name,partner:x.partner,item:x.item,full:+x.full_price,target:+x.target,min:+x.min_deposit,fee:+x.exit_fee_pct,closes:x.closes_on,ends:x.ends_on,status:x.status}));
+  D.sm=SM.map(x=>({id:x.id,scheme:x.scheme_id,reg:rg(x.member_id),status:x.status,joined:Date.parse(x.joined_at),deliveredOn:x.delivered_on,note:x.delivery_note||'',refund:x.refund_amount==null?null:+x.refund_amount,refundedOn:x.refunded_on}));
+  D.updated=Date.now();saveCache();
 }
-async function run(fn,msg){if(busy)return;busy=true;try{await fn();await loadAll();if(msg)toast(msg);render()}catch(e){const t=(e&&e.message)||'Something went wrong';const el=$('#err');if(el)el.textContent=t;else toast(t);console.error(e)}finally{busy=false}}
 const chk=r=>{if(r.error)throw r.error;return r};
 async function afterAuth(){
   const s=(await sb.auth.getSession()).data.session;
@@ -333,20 +328,17 @@ async function afterAuth(){
     const path=uid+'/passport.jpg',up=await sb.storage.from('passports').upload(path,await toBlob(pend.passport),{contentType:'image/jpeg'});
     if(up.error&&!/exist/i.test(up.error.message||''))throw up.error;
     prof=chk(await sb.from('profiles').insert({id:uid,name:pend.name,phone:pend.phone,whatsapp:pend.wa,plan:pend.plan,passport_path:path,terms_version:TV,terms_accepted_at:new Date().toISOString()}).select().single()).data;
+    if(pend.pk&&pend.pk.length)chk(await sb.from('member_packages').insert(pend.pk.map(k=>({member_id:uid,package:k}))));
     S.welcome=prof.reg_no;localStorage.removeItem('coopsave.pending');
   }
   if(prof.status==='suspended'){await sb.auth.signOut();throw new Error('This membership is suspended. Contact Admin.')}
-  D.session={uid,role:prof.role,reg:prof.reg_no};
+  D.session={uid,role:prof.role,reg:prof.reg_no};S.offline=false;
   await loadAll();S.tab=prof.role==='admin'?'ov':'home';render();
 }
-async function boot(){
-  $('#app').innerHTML='<p class="mute" style="padding:40px 20px">Loading…</p>';
-  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){S.recover=true;render()}});
-  try{const r=await sb.auth.getSession();if(r.data.session&&!S.recover)await afterAuth();else render()}catch(e){D.session=null;render();toast(e.message)}
-}
 async function signin(){
-  const em=$('#se').value.trim(),pw=$('#sp').value;
+  const em=$('#se').value.trim().toLowerCase(),pw=$('#sp').value;
   if(!em||!pw)return fail('Enter your email and password');
+  if(!navigator.onLine)return fail('No connection. Sign in once online, then your account opens offline.');
   if(busy)return;busy=true;
   try{const r=await sb.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error;await afterAuth()}
   catch(x){fail(/invalid login/i.test(x.message)?'Email or password is wrong. Check and try again.':x.message)}
@@ -355,33 +347,27 @@ async function signin(){
 async function forgot(){const em=$('#se').value.trim();if(!em)return fail('Enter your email above first');const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(r.error)return fail(r.error.message);toast('Reset link sent. Check your email.')}
 async function setPw(){const p=$('#np').value;if(p.length<6)return fail('Use at least 6 characters');const r=await sb.auth.updateUser({password:p});if(r.error)return fail(r.error.message);S.recover=false;toast('Password updated');try{await afterAuth()}catch(x){render();toast(x.message)}}
 async function join(){
-  const n=$('#jn').value.trim(),p=$('#jp').value.replace(/\D/g,''),em=$('#je').value.trim(),pw=$('#jx').value;
+  const n=$('#jn').value.trim(),p=$('#jp').value.replace(/\D/g,''),em=$('#je').value.trim().toLowerCase(),pw=$('#jx').value;
   if(n.length<3)return fail('Enter your full name');
   if(p.length<10)return fail('Enter a valid phone number');
   if(!/^\S+@\S+\.\S+$/.test(em))return fail('Enter a valid email address');
   if(pw.length<6)return fail('Password needs at least 6 characters');
   if(!S.pass)return fail('Upload your passport photo');
   if(!$('#jt').checked)return fail('Tick the box to accept the terms');
+  if(!navigator.onLine)return fail('No connection. Join needs the internet.');
   if(busy)return;busy=true;
   try{
-    try{localStorage.setItem('coopsave.pending',JSON.stringify({email:em,name:n,phone:p,wa:$('#jw').checked,plan:$('#jl').value,passport:S.pass}))}catch(e){throw new Error('Phone storage is full. Use a smaller photo.')}
+    try{localStorage.setItem('coopsave.pending',JSON.stringify({email:em,name:n,phone:p,wa:$('#jw').checked,plan:$('#jl').value,pk:[...document.querySelectorAll('.jpk:checked')].map(x=>x.value),passport:S.pass}))}catch(e){throw new Error('Phone storage is full. Use a smaller photo.')}
     const r=await sb.auth.signUp({email:em,password:pw});if(r.error)throw r.error;
+    if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)throw new Error('This email already has an account. Each email can hold only one account. Sign in, or use Forgot password.');
     if(r.data.session){await afterAuth();S.pass=null}
     else{S.notice='We sent a confirmation link to '+em+'. Open it, then sign in to finish registering.';S.auth='in';render()}
   }catch(x){fail(x.message)}finally{busy=false}
 }
-async function logout(){await sb.auth.signOut();D.session=null;D.members=[];D.receipts=[];D.comments=[];D.loans=[];S.auth='in';S.tab='home';S.welcome=null;render()}
 function refreshNow(){run(async()=>{},'Up to date')}
 function postC(reg,from,id){const t=$('#'+id).value.trim();if(!t)return fail('Enter a comment first');const m=mem(reg);run(async()=>chk(await sb.from('comments').insert({member_id:m.id,author:from,body:t})))}
 function reply(r){const t=$('#rp_'+r).value.trim();if(!t){$('#err_'+r).textContent='Enter a reply first';return}run(async()=>chk(await sb.from('comments').insert({member_id:mem(r).id,author:'admin',body:t})))}
 async function upReceipt(){const path=D.session.uid+'/'+Date.now()+'.jpg';chk(await sb.storage.from('receipts').upload(path,await toBlob(S.rcpt),{contentType:'image/jpeg'}));return path}
-function sendR(){
-  const a=+$('#pa').value,p=$('#pm').value,kind=$('#pt').value;
-  if(!(a>0))return fail('Enter the amount you paid');
-  if(!p)return fail('Choose the period this covers');
-  if(!S.rcpt)return fail('Upload your receipt image');
-  run(async()=>{const path=await upReceipt();chk(await sb.from('receipts').insert({member_id:D.session.uid,kind,amount:a,period:p,receipt_path:path}));S.rcpt=null},'Receipt submitted');
-}
 function sendLR(id){
   const l=D.loans.find(x=>x.id===id),nx=lstate(l).next;
   if(!S.rcpt)return fail('Upload your receipt image');
@@ -403,6 +389,7 @@ function approveDiv(){
     else chk(await sb.from('dividends').delete().eq('member_id',m.id).eq('year',y))}},'Dividends approved');
 }
 async function applyLoan(){
+  if(S.offline||!navigator.onLine){toast(offMsg);return}
   if(busy)return;
   const m=me(),e=loanElig(m),a=+$('#la').value,n=+$('#lm').value,g=[$('#g1').value.trim().toUpperCase(),$('#g2').value.trim().toUpperCase()];
   if(!(a>0))return fail('Enter the amount you want to borrow');
@@ -433,10 +420,135 @@ function authView(){
   const a=S.auth;let f='';
   if(S.notice)return`<div class="auth"><div class="brand">Coop<b>SAVE</b></div><div class="stamp" style="margin-top:20px">${esc(S.notice)}</div><button class="btn" onclick="S.notice=null;render()">Go to sign in</button></div>`;
   if(a==='in')f=`<label for="se">Email</label><input id="se" type="email" autocomplete="username" autocapitalize="none"><label for="sp">Password</label><input id="sp" type="password" autocomplete="current-password"><div class="err" id="err"></div><button class="btn" onclick="signin()">Sign in</button><p style="text-align:center;margin-top:16px"><button class="lnk" onclick="forgot()">Forgot password?</button></p>`;
-  if(a==='join')f=`<label for="jn">Full name</label><input id="jn" autocomplete="name"><label for="jp">Phone number</label><input id="jp" type="tel" placeholder="0803 555 0147"><label class="cb"><input type="checkbox" id="jw" checked> This number is on WhatsApp</label><label for="je">Email</label><input id="je" type="email" autocapitalize="none"><label for="jx">Choose a password (6 or more characters)</label><input id="jx" type="password" autocomplete="new-password"><label for="jl">Contribution plan</label><select id="jl">${Object.keys(PLANS).map(k=>`<option value="${k}" ${k==='monthly'?'selected':''}>${k[0].toUpperCase()+k.slice(1)} · minimum ${N(PLANS[k])}</option>`).join('')}</select><label>Passport photo</label><div class="flex" style="justify-content:flex-start"><div class="pn" id="pv">No photo</div><input type="file" id="jf" accept="image/*" onchange="pickPass(this)"></div><h3>Terms and reference</h3>${termsHtml()}<label class="cb" style="margin-top:12px"><input type="checkbox" id="jt"> I have read and accept the terms</label><div class="err" id="err"></div><button class="btn" onclick="join()">Register</button>`;
+  if(a==='join')f=`<label for="jn">Full name</label><input id="jn" autocomplete="name"><label for="jp">Phone number</label><input id="jp" type="tel" placeholder="0803 555 0147"><label class="cb"><input type="checkbox" id="jw" checked> This number is on WhatsApp</label><label for="je">Email</label><input id="je" type="email" autocapitalize="none"><label for="jx">Choose a password (6 or more characters)</label><input id="jx" type="password" autocomplete="new-password"><label for="jl">Contribution plan</label><select id="jl">${Object.keys(PLANS).map(k=>`<option value="${k}" ${k==='monthly'?'selected':''}>${k[0].toUpperCase()+k.slice(1)} · minimum ${N(PLANS[k])}</option>`).join('')}</select><label>Packages</label><label class="cb"><input type="checkbox" checked disabled> Thrift (included)</label>${PKG.filter(p=>p.id!=='thrift').map(p=>`<label class="cb"><input type="checkbox" class="jpk" value="${p.id}"> ${p.name} (needs Admin approval)</label>`).join('')}<label>Passport photo</label><div class="flex" style="justify-content:flex-start"><div class="pn" id="pv">No photo</div><input type="file" id="jf" accept="image/*" onchange="pickPass(this)"></div><h3>Terms and reference</h3>${termsHtml()}<label class="cb" style="margin-top:12px"><input type="checkbox" id="jt"> I have read and accept the terms</label><div class="err" id="err"></div><button class="btn" onclick="join()">Register</button>`;
   return`<div class="auth"><div class="brand">Coop<b>SAVE</b></div><p class="tag">Save together. Every naira on record.</p><div class="seg"><button class="${a==='in'?'on':''}" onclick="setAuth('in')">Sign in</button><button class="${a==='join'?'on':''}" onclick="setAuth('join')">Join</button></div>${f}</div>`;
 }
 function recoverView(){return`<div class="auth"><div class="brand">Coop<b>SAVE</b></div><h2 style="margin-top:20px">Set a new password</h2><label for="np">New password</label><input id="np" type="password" autocomplete="new-password"><div class="err" id="err"></div><button class="btn" onclick="setPw()">Save password</button></div>`}
+
+const PKG=[{id:'thrift',name:'Thrift',note:'Savings contributions, receipts and loans'},{id:'solar',name:'Solar package',note:''},{id:'land',name:'Assets · Land',note:''},{id:'equipment',name:'Assets · Equipment',note:''}];
+const pkName=id=>(PKG.find(p=>p.id===id)||{name:id}).name;
+const tm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const offMsg='You\'re offline. Try again when you have a connection.';
+function loadCache(){try{const c=JSON.parse(localStorage.getItem('coopsave.cache')||'null');if(!c)return false;Object.assign(D,c.d);D.session=c.session;D.updated=c.ts;S.offline=true;return true}catch(e){return false}}
+function saveCache(){if(!D.session||D.session.role!=='member')return;try{localStorage.setItem('coopsave.cache',JSON.stringify({session:D.session,ts:Date.now(),d:{members:D.members.map(m=>({...m,passport:''})),receipts:D.receipts.map(r=>({...r,img:''})),comments:D.comments,loans:D.loans,schemes:D.schemes,sm:D.sm,cfg:D.cfg,names:D.names,pkreq:D.pkreq}}))}catch(e){}}
+async function run(fn,msg){if(S.offline||!navigator.onLine){toast(offMsg);return}if(busy)return;busy=true;try{await fn();await loadAll();if(msg)toast(msg);render()}catch(e){const t=(e&&e.message)||'Something went wrong';const el=$('#err');if(el)el.textContent=t;else toast(t);console.error(e)}finally{busy=false}}
+async function logout(){try{await sb.auth.signOut()}catch(e){}localStorage.removeItem('coopsave.cache');D.session=null;D.members=[];D.receipts=[];D.comments=[];D.loans=[];D.pkreq=[];D.schemes=[];D.sm=[];S.offline=false;S.auth='in';S.tab='home';S.welcome=null;render()}
+function zoom(id){const r=D.receipts.find(x=>x.id===id);if(!r.img){toast('Images need a connection');return}S.zoom=r.img;render()}
+async function boot(){
+  $('#app').innerHTML='<p class="mute" style="padding:40px 20px">Loading…</p>';
+  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){S.recover=true;render()}});
+  if(!navigator.onLine&&loadCache()){render();return}
+  try{const r=await sb.auth.getSession();if(r.data.session&&!S.recover)await afterAuth();else render()}
+  catch(e){if((!navigator.onLine||/fetch|network|timeout|load failed|offline/i.test(e.message||''))&&loadCache()){render();return}D.session=null;render();toast(e.message)}
+}
+function pkView(m){
+  const free=PKG.filter(p=>!m.pk[p.id]||m.pk[p.id]==='declined');
+  const tag=s=>s==='approved'?'<span class="tag2 t-ok">Approved</span>':s==='requested'?'<span class="tag2 t-wait">Awaiting approval</span>':s==='declined'?'<span class="tag2 t-bad">Declined</span>':'';
+  return`<h2>Packages</h2><p class="mute">Each member has one account, tied to one email. Ask for more packages here. Admin approves each request.</p>${PKG.map(p=>`<div class="card"><div class="flex"><div><b>${p.name}</b>${p.note?`<div class="mute">${p.note}</div>`:''}</div>${tag(m.pk[p.id])}</div></div>`).join('')}${schemesHtml(m)}${free.length?`<h3>Request access</h3>${free.map(p=>`<label class="cb"><input type="checkbox" class="pkc" value="${p.id}"> ${p.name}${m.pk[p.id]==='declined'?' (ask again)':''}</label>`).join('')}<div class="err" id="err"></div><button class="btn" onclick="requestPk()">Send request</button>`:`<p class="mute">You have access to every package.</p>`}`;
+}
+function requestPk(){
+  const L=[...document.querySelectorAll('.pkc:checked')].map(x=>x.value);
+  if(!L.length)return fail('Tick at least one package');
+  run(async()=>chk(await sb.from('member_packages').upsert(L.map(p=>({member_id:D.session.uid,package:p,status:'requested'})),{onConflict:'member_id,package'})),'Request sent to Admin');
+}
+function setPkg(id,pkg,status){run(async()=>chk(await sb.from('member_packages').upsert({member_id:id,package:pkg,status,decided_at:new Date().toISOString()},{onConflict:'member_id,package'})),status==='approved'?'Package approved':'Package declined')}
+function mlist(){
+  const q=(S.q||'').trim().toLowerCase(),L=D.members.filter(m=>!q||[m.name,m.reg,m.phone].join(' ').toLowerCase().includes(q));
+  if(!L.length)return`<p class="mute">${D.members.length?'No member matches that search.':'No members yet. New members appear here as they register.'}</p>`;
+  return L.map(m=>{const ps=Object.entries(m.pk||{}).filter(x=>x[0]!=='thrift'||x[1]!=='approved');return`<div class="card" onclick="S.edit='${m.reg}';render()" style="cursor:pointer"><div class="flex"><div><b>${esc(m.name)}</b><div class="mute">${esc(m.reg)} · ${m.plan} · ${esc(m.phone)}</div>${ps.length?`<div style="margin-top:4px">${ps.map(([k,v])=>`<span class="tag2 ${v==='approved'?'t-ok':v==='requested'?'t-wait':'t-bad'}" style="margin-right:4px">${pkName(k)}${v==='approved'?'':v==='requested'?' (pending)':' (declined)'}</span>`).join('')}</div>`:''}</div><span class="tag2 ${m.status==='active'?'t-ok':'t-bad'}">${m.status==='active'?'Active':'Suspended'}</span></div></div>`}).join('');
+}
+function fl(){$('#ml').innerHTML=mlist()}
+function mbView(){
+  if(S.edit){const m=mem(S.edit);
+    return`<button class="lnk" onclick="go('mb')">Back to members</button><h2 style="margin-top:10px">${esc(m.reg)}</h2><div class="flex" style="justify-content:flex-start"><img class="thumb" src="${m.passport}" alt="Passport" onclick="zoomP('${m.reg}')"><span class="mute">Joined ${dt(m.joined)}<br>Terms accepted ${dt(m.terms.at)}</span></div>
+    <label for="en">Full name</label><input id="en" value="${esc(m.name)}"><label for="ep">Phone</label><input id="ep" type="tel" value="${esc(m.phone)}"><label class="cb"><input type="checkbox" id="ew" ${m.wa?'checked':''}> On WhatsApp</label>
+    <label for="el">Plan</label><select id="el">${Object.keys(PLANS).map(k=>`<option value="${k}" ${k===m.plan?'selected':''}>${k} · ${N(PLANS[k])}</option>`).join('')}</select>
+    <label for="es">Status</label><select id="es"><option value="active" ${m.status==='active'?'selected':''}>Active</option><option value="suspended" ${m.status==='suspended'?'selected':''}>Suspended</option></select>
+    <div class="err" id="err"></div><button class="btn" onclick="saveM('${m.reg}')">Save changes</button>
+    <h3>Packages</h3>${PKG.map(p=>{const s=m.pk[p.id];return`<div class="card"><div class="flex"><b>${p.name}</b><span class="tag2 ${s==='approved'?'t-ok':s==='requested'?'t-wait':s==='declined'?'t-bad':''}">${s==='approved'?'Approved':s==='requested'?'Requested':s==='declined'?'Declined':'Not requested'}</span></div><div class="flex" style="justify-content:flex-start;margin-top:8px">${s!=='approved'?`<button class="btn sm" onclick="setPkg('${m.id}','${p.id}','approved')">Approve</button>`:''}${s!=='declined'&&p.id!=='thrift'?`<button class="btn alt sm" onclick="setPkg('${m.id}','${p.id}','declined')">${s==='approved'?'Remove access':'Decline'}</button>`:''}</div></div>`}).join('')}
+    ${m.wa&&wa(m.phone)?`<a class="btn alt" href="${wa(m.phone,'Hello '+m.name+', this is CoopSAVE Admin. ')}" target="_blank" rel="noopener">Message on WhatsApp</a>`:''}`}
+  const rq=D.pkreq;
+  return`<h2>Members</h2><div class="flex mute"><span>${D.members.length} registered · updated ${tm(D.updated||Date.now())}</span><button class="lnk" onclick="exportCSV()">Export CSV</button></div><p class="mute" style="margin:4px 0 10px">This list refreshes by itself every 30 seconds.</p>
+  ${rq.length?`<h3>Package requests (${rq.length})</h3>${rq.map(q=>`<div class="card"><b>${esc(q.name)}</b><div class="mute">${esc(q.reg)} · ${esc(pkName(q.pkg))}</div><div class="flex" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" onclick="setPkg('${q.id}','${q.pkg}','approved')">Approve</button><button class="btn alt sm" onclick="setPkg('${q.id}','${q.pkg}','declined')">Decline</button></div></div>`).join('')}`:''}
+  <h3>Member list</h3><input id="mq" placeholder="Search name, number or phone" value="${esc(S.q||'')}" oninput="S.q=this.value;fl()" style="margin-bottom:10px"><div id="ml">${mlist()}</div>`;
+}
+function exportCSV(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[['Reg no','Name','Phone','Plan','Status','Joined','Approved packages']].concat(D.members.map(m=>[m.reg,m.name,m.phone,m.plan,m.status,dt(m.joined),Object.entries(m.pk||{}).filter(x=>x[1]==='approved').map(x=>pkName(x[0])).join('; ')]));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='coopsave-members.csv';a.click()}
+async function autoRefresh(){
+  if(!D.session||D.session.role!=='admin'||S.tab!=='mb'||S.edit||busy||document.hidden||!navigator.onLine)return;
+  const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
+  try{await loadAll();render()}catch(e){}
+}
+setInterval(autoRefresh,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoRefresh()});
+addEventListener('online',()=>{if(S.offline){S.offline=false;boot()}});
+addEventListener('offline',()=>toast('You\'re offline. Your saved account is still available.'));
+
+const smSaved=id=>D.receipts.filter(r=>r.sm===id&&r.status==='confirmed').reduce((t,r)=>t+r.amount,0);
+const smPend=id=>D.receipts.filter(r=>r.sm===id&&r.status==='pending').reduce((t,r)=>t+r.amount,0);
+const schemeOf=id=>D.schemes.find(s=>s.id===id);
+const mySm=m=>D.sm.filter(x=>x.reg===m.reg);
+const SPK=['solar','land','equipment'];
+const fee$=(s,saved)=>Math.round(saved*(100-s.fee))/100;
+const ymd=d=>d.toISOString().slice(0,10);
+function smCard(x){
+  const s=schemeOf(x.scheme);if(!s)return'';
+  const sv=smSaved(x.id),pd=smPend(x.id),pct=Math.min(100,sv/s.target*100),late=x.status==='active'&&sv<s.target&&s.ends<ymd(new Date());
+  const st=x.status==='delivered'?'<span class="tag2 t-ok">Item handed over</span>':x.status==='exited'?'<span class="tag2 t-bad">Left scheme</span>':x.status==='exit_requested'?'<span class="tag2 t-wait">Exit requested</span>':sv>=s.target?'<span class="tag2 t-ok">Fully paid</span>':late?'<span class="tag2 t-bad">Behind target date</span>':'<span class="tag2 t-wait">Saving</span>';
+  let b='';
+  if(x.status==='delivered')b=`<p class="fb">Handed over on ${dt(x.deliveredOn)}.${x.note?' '+esc(x.note):''}</p>`;
+  else if(x.status==='exited')b=`<p class="fb">Refund ${N(x.refund||0)}${x.refundedOn?' on '+dt(x.refundedOn):''}.</p>`;
+  else if(x.status==='exit_requested')b=`<p class="fb">Admin will refund ${N(fee$(s,sv))}, your savings less the ${s.fee}% exit fee.</p>`;
+  else if(sv>=s.target)b=`<p class="fb">You have paid the full target. Admin will arrange handover of your item with ${esc(s.partner)}.</p>`;
+  else b=`<div class="flex" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" onclick="go('pay')">Pay into this scheme</button><button class="btn alt sm" onclick="leaveSm('${x.id}')">Leave scheme</button></div>`;
+  return`<div class="card"><div class="flex"><b>${esc(s.name)}</b>${st}</div><div class="mute">${esc(s.item)} · ${esc(s.partner)}</div><div class="mute">Discounted ${N(s.target)} (full price ${N(s.full)}, you save ${N(s.full-s.target)}) · target date ${dt(s.ends)}</div><div class="bar lt" style="margin:8px 0"><i style="width:${pct}%"></i></div><div class="flex mute"><span>${N(sv)} of ${N(s.target)}</span><span>${pd?N(pd)+' awaiting review':''}</span></div>${b}</div>`;
+}
+function schemesHtml(m){
+  const mine=mySm(m),today=ymd(new Date());
+  const open=D.schemes.filter(s=>s.status==='open'&&s.closes>=today&&!mine.some(x=>x.scheme===s.id)&&m.pk[s.pkg]==='approved');
+  const any=SPK.some(k=>m.pk[k]==='approved');
+  if(!mine.length&&!open.length)return any?'<h3>Saving schemes</h3><p class="mute">No scheme is open for joining right now. New ones appear here.</p>':'';
+  return(mine.length?'<h3>My saving schemes</h3>'+mine.map(smCard).join(''):'')+(open.length?'<h3>Open for joining</h3>'+open.map(s=>`<div class="card"><b>${esc(s.name)}</b><div class="mute">${esc(s.item)} · ${esc(s.partner)}</div><div class="mute">Discounted ${N(s.target)} (full price ${N(s.full)}). Minimum deposit ${N(s.min)}. Exit fee ${s.fee}%. Join by ${dt(s.closes)}. Target date ${dt(s.ends)}.</div><button class="btn sm" style="margin-top:8px" onclick="joinSm('${s.id}')">Join scheme</button></div>`).join(''):'');
+}
+function joinSm(id){const s=schemeOf(id);if(!confirm('Join '+s.name+'? Target '+N(s.target)+'. Exit fee '+s.fee+'%.'))return;run(async()=>chk(await sb.rpc('join_scheme',{p_scheme:id})),'You joined the scheme')}
+function leaveSm(id){const x=D.sm.find(z=>z.id===id),s=schemeOf(x.scheme);if(!confirm('Ask to leave '+s.name+'? You would get back '+N(fee$(s,smSaved(id)))+', your savings less the '+s.fee+'% exit fee.'))return;run(async()=>chk(await sb.rpc('request_exit',{p_sm:id})),'Exit requested')}
+function sendR(){
+  const a=+$('#pa').value,p=$('#pm').value,t=$('#pt').value,kind=t.startsWith('scheme:')?'scheme':t,smId=kind==='scheme'?t.slice(7):null;
+  if(!(a>0))return fail('Enter the amount you paid');
+  if(!p)return fail('Choose the period this covers');
+  if(smId){const x=D.sm.find(z=>z.id===smId),s=schemeOf(x.scheme),left=s.target-smSaved(smId)-smPend(smId);
+    if(a>left)return fail('Only '+N(left)+' is left to reach the target');
+    if(a<s.min&&a<left)return fail('The minimum deposit is '+N(s.min))}
+  if(!S.rcpt)return fail('Upload your receipt image');
+  run(async()=>{const path=await upReceipt(),row={member_id:D.session.uid,kind,amount:a,period:p,receipt_path:path};if(smId)row.scheme_member_id=smId;chk(await sb.from('receipts').insert(row));S.rcpt=null},'Receipt submitted');
+}
+function smRow(x,s){
+  const m=mem(x.reg)||{name:x.reg},sv=smSaved(x.id),pct=Math.min(100,sv/s.target*100),td=ymd(new Date());let a='';
+  if(x.status==='active'&&sv>=s.target)a=`<div class="flex" style="margin-top:8px"><input id="dd_${x.id}" type="date" value="${td}"><input id="dn_${x.id}" placeholder="Handover note (optional)"></div><div class="err" id="e_${x.id}"></div><button class="btn sm" style="margin-top:8px" onclick="deliverSm('${x.id}')">Mark handed over</button>`;
+  if(x.status==='exit_requested')a=`<p class="fb">Exit requested. Refund ${N(fee$(s,sv))} (${N(sv)} less ${s.fee}% fee).</p><input id="dr_${x.id}" type="date" value="${td}"><div class="err" id="e_${x.id}"></div><button class="btn sm" style="margin-top:8px" onclick="exitSm('${x.id}')">Record refund</button>`;
+  if(x.status==='delivered')a=`<p class="fb">Handed over ${dt(x.deliveredOn)}${x.note?' · '+esc(x.note):''}</p>`;
+  if(x.status==='exited')a=`<p class="fb">Left. Refunded ${N(x.refund||0)} on ${dt(x.refundedOn)}</p>`;
+  return`<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px"><div class="flex"><span>${esc(m.name)}</span><span class="mute">${N(sv)} of ${N(s.target)}</span></div><div class="bar lt" style="margin:6px 0"><i style="width:${pct}%"></i></div>${a}</div>`;
+}
+function scView(){
+  const t0=Date.now(),t30=ymd(new Date(t0+30*864e5)),t180=ymd(new Date(t0+180*864e5));
+  let h=`<h2>Schemes</h2><details><summary>New scheme</summary><div style="padding-bottom:12px"><label for="sp1">Package</label><select id="sp1">${SPK.map(k=>`<option value="${k}">${pkName(k)}</option>`).join('')}</select><label for="sn1">Scheme name</label><input id="sn1" placeholder="Solar 5kVA, mid 2027"><label for="sr1">Partner (merchant or agency)</label><input id="sr1"><label for="si1">Item</label><input id="si1" placeholder="5kVA solar system with batteries"><div class="g2"><div><label for="sf1">Full price (₦)</label><input id="sf1" type="number" inputmode="numeric"></div><div><label for="st1">Discounted target (₦)</label><input id="st1" type="number" inputmode="numeric"></div><div><label for="sm1">Minimum deposit (₦)</label><input id="sm1" type="number" inputmode="numeric" value="0"></div><div><label for="se1">Exit fee (%)</label><input id="se1" type="number" inputmode="decimal" value="0"></div><div><label for="sc1">Joining closes</label><input id="sc1" type="date" value="${t30}"></div><div><label for="sd1">Target date</label><input id="sd1" type="date" value="${t180}"></div></div><div class="err" id="err"></div><button class="btn" onclick="createScheme()">Create scheme</button></div></details>`;
+  const L=[...D.schemes].sort((a,b)=>a.name.localeCompare(b.name));
+  h+=L.length?L.map(s=>{const mm=D.sm.filter(x=>x.scheme===s.id),tot=mm.reduce((t,x)=>t+smSaved(x.id),0);return`<div class="card" style="margin-top:12px"><div class="flex"><b>${esc(s.name)}</b><span class="tag2 ${s.status==='open'?'t-ok':'t-wait'}">${s.status==='open'?'Open':'Closed'}</span></div><div class="mute">${pkName(s.pkg)} · ${esc(s.partner)} · ${esc(s.item)}</div><div class="mute">${N(s.target)} (full ${N(s.full)}) · min ${N(s.min)} · exit fee ${s.fee}% · joining closes ${dt(s.closes)} · target date ${dt(s.ends)}</div><div class="flex" style="margin:8px 0"><span>${mm.length} member${mm.length===1?'':'s'}</span><b class="num">${N(tot)} saved</b></div><button class="btn alt sm" onclick="toggleScheme('${s.id}','${s.status==='open'?'closed':'open'}')">${s.status==='open'?'Close joining':'Reopen joining'}</button>${mm.map(x=>smRow(x,s)).join('')}</div>`}).join(''):`<p class="mute" style="margin-top:12px">No schemes yet. Create the first one above.</p>`;
+  return h;
+}
+function createScheme(){
+  const v=id=>$('#'+id).value.trim(),n=id=>+$('#'+id).value;
+  const o={package:v('sp1'),name:v('sn1'),partner:v('sr1'),item:v('si1'),full_price:n('sf1'),target:n('st1'),min_deposit:n('sm1')||0,exit_fee_pct:n('se1')||0,closes_on:v('sc1'),ends_on:v('sd1')};
+  if(!o.name||!o.partner||!o.item)return fail('Fill in the name, partner and item');
+  if(!(o.full_price>0)||!(o.target>0))return fail('Enter the full price and the discounted target');
+  if(o.target>o.full_price)return fail('The discounted target cannot be above the full price');
+  if(o.exit_fee_pct<0||o.exit_fee_pct>100)return fail('Exit fee must be between 0 and 100');
+  if(!o.closes_on||!o.ends_on||o.ends_on<o.closes_on)return fail('Check the dates. The target date must not be before joining closes');
+  run(async()=>chk(await sb.from('schemes').insert(o)),'Scheme created');
+}
+function toggleScheme(id,st){run(async()=>chk(await sb.from('schemes').update({status:st}).eq('id',id)),st==='open'?'Joining reopened':'Joining closed')}
+function deliverSm(id){const d=$('#dd_'+id).value;if(!d){$('#e_'+id).textContent='Choose the handover date';return}const n=$('#dn_'+id).value.trim();run(async()=>chk(await sb.rpc('mark_delivered',{p_sm:id,p_date:d,p_note:n})),'Handover recorded')}
+function exitSm(id){const d=$('#dr_'+id).value;if(!d){$('#e_'+id).textContent='Choose the refund date';return}run(async()=>chk(await sb.rpc('process_exit',{p_sm:id,p_date:d})),'Refund recorded')}
 
 function gateView(m){return`<header><span class="brand sm">Coop<b>SAVE</b></span><span class="who"><button class="lnk" onclick="logout()">Sign out</button></span></header><main><h2>Terms updated</h2><p class="mute">Loans and late charges are now part of the terms. Read them and accept to continue.</p>${termsHtml()}<label class="cb" style="margin-top:12px"><input type="checkbox" id="gt"> I have read and accept the terms</label><div class="err" id="err"></div><button class="btn" onclick="acceptT()">Accept and continue</button></main>`}
 function render(){
@@ -444,15 +556,15 @@ function render(){
   if(S.recover){app.innerHTML=recoverView();return}
   if(!D.session){app.innerHTML=authView();return}
   if(D.session.role==='admin'){
-    const v={ov:ovView,rc:rcView,ln:lnView,mb:mbView,dv:dvView,qr:qrView};
+    const v={ov:ovView,rc:rcView,ln:lnView,sc:scView,mb:mbView,dv:dvView,qr:qrView};
     if(!v[S.tab])S.tab='ov';
-    app.innerHTML=shell(v[S.tab](),[['ov','Overview'],['rc','Receipts'],['ln','Loans'],['mb','Members'],['dv','Dividend'],['qr','Queries']],'Admin');return;
+    app.innerHTML=shell(v[S.tab](),[['ov','Overview'],['rc','Receipts'],['ln','Loans'],['sc','Schemes'],['mb','Members'+(D.pkreq.length?' ('+D.pkreq.length+')':'')],['dv','Dividend'],['qr','Queries']],'Admin');return;
   }
   const m=me();if(!m){logout();return}
   if((m.terms.v||1)<TV){app.innerHTML=gateView(m);return}
-  const v={home:homeView,pay:payView,loan:loanView,acct:acctView,terms:termsView};
+  const v={home:homeView,pay:payView,loan:loanView,acct:acctView,pk:pkView,terms:termsView};
   if(!v[S.tab])S.tab='home';
-  app.innerHTML=shell(v[S.tab](m),[['home','Home'],['pay','Pay'],['loan','Loan'],['acct','Account'],['terms','Terms']],m.name.split(' ')[0]);
+  app.innerHTML=shell(v[S.tab](m),[['home','Home'],['pay','Pay'],['loan','Loan'],['acct','Account'],['pk','Packages'],['terms','Terms']],m.name.split(' ')[0]);
   if(S.tab!=='home')S.welcome=null;
 }
 boot();
