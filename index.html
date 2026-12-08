@@ -79,7 +79,7 @@ details ul{margin:0 0 12px;padding-left:18px;font-size:14px;color:var(--mute)}de
 .pn{width:64px;height:64px;border-radius:6px;border:1px dashed var(--mute);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mute);overflow:hidden}
   .bdg{font-style:normal;background:var(--gold);color:var(--ink);border-radius:9px;font-size:11px;padding:1px 6px;margin-left:4px;font-weight:600}
   .fly{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
-  .sheet{position:fixed;bottom:calc(54px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-radius:14px 14px 0 0;padding:4px 8px}
+  .sheet{max-height:70vh;overflow:auto;position:fixed;bottom:calc(54px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-radius:14px 14px 0 0;padding:4px 8px}
   .sheet button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:16px 12px;font-size:17px;text-align:left;color:var(--ink)}
   .sheet button:last-child{border-bottom:0}.sheet button.on{color:var(--forest);font-weight:600}
   .off{background:var(--gold2);color:#7A5300;font-size:13px;padding:8px 16px;border-bottom:1px solid var(--line)}
@@ -102,7 +102,7 @@ const PLANS={daily:1000,weekly:5000,monthly:10000,yearly:100000};
 const MIN_YEAR=100000,RATE=0.2,TV=2;
 const K='coopsave.v1';
 const TERMS=[
-["1. Membership",["Open to adults who complete registration with a valid passport photo and a working phone number.","A unique registration number is generated automatically and can't be changed.","Members give their bank account details at registration. Loan payouts, dividends and refunds are paid into that account, and only Admin can change it.","Each member holds one account, tied to one email address. An email address cannot be used for a second account.","Other packages (Solar package, Assets: Land, Assets: Equipment) are requested in the app and become available only after Admin approves each request.","Admin may decline or suspend a membership where details are false or unclear."]],
+["1. Membership",["Open to adults who complete registration with a valid passport photo and a working phone number.","A unique registration number is generated automatically and can't be changed.","Members give their bank account details at registration. Loan payouts, dividends and refunds are paid into that account, and only Admin can change it.","Each member holds one account, tied to one email address. An email address cannot be used for a second account.","Other packages offered by the cooperative are requested in the app and become available only after Admin approves each request. Admin alone decides which packages are offered to members, and may introduce or withdraw a package at any time.","Admin may decline or suspend a membership where details are false or unclear."]],
 ["2. Contributions",["Each member picks one saving category and amount at registration: Daily savings (₦200, ₦500 or ₦1,000), Weekly savings (₦5,000 or ₦10,000), or Monthly savings (₦10,000, ₦20,000, ₦50,000 or ₦100,000).","The amount chosen is the fixed amount due each period.","A change of category or amount needs Admin approval and applies from the next period."]],
 ["3. Payments and receipts",["Payment is made outside the app, by bank transfer to the cooperative's account.","Upload a clear receipt showing the amount, date, and reference, and select the period being paid.","A payment counts only after Admin confirms it. Receipts are normally reviewed within 2 working days.","A rejected receipt shows the reason, and you may upload a corrected one.","Duplicate, altered, or unclear receipts may be rejected."]],
 ["4. Deficits and penalties",["A deficit is the planned contribution minus confirmed payments for the period.","Deficits carry forward and show on your account.","Contributions for a month are due by the end of that month.","A late-payment charge of ₦200 applies for each month a contribution remains overdue, counted after a grace period of 5 days.","Late charges are paid separately from contributions and do not count as savings."]],
@@ -113,11 +113,11 @@ const TERMS=[
 ["9. Disputes and changes",["Queries go first through the in-app comment section, then to Admin, then to the CoopSAVE Executive.","Terms may be updated with 30 days' notice. Continued use means acceptance."]],
 ["10. Loans",["A member may apply for a loan when they are active, have been registered for at least 6 months, have no unpaid deficit, and have no other running loan.","The maximum loan is 3 times the member's confirmed savings on the application date.","Each loan needs 2 guarantors, who must be active members and must accept the request in the app before Admin reviews it.","Interest is 10% of the amount borrowed. It is deducted in full at source, so the member receives the amount borrowed less the interest.","The member repays the full amount borrowed in equal monthly installments over a period of up to 12 months.","A loan counts only after Admin approves it and records the payout date. The payout date sets the due dates.","Installments are paid by transfer with a receipt, and count only after Admin confirms them.","A late-payment charge of ₦1,000 applies for each month an installment remains overdue.","If an installment stays unpaid for 30 days after its due date, the cooperative may recover the balance from the member's savings and dividend, and then from the 2 guarantors, who share the remainder equally.","Interest already deducted is not refunded if the member repays early."]],
 
-["11. Saving schemes (Solar and Assets)",["The Solar package and the Assets packages (Land, Equipment) run as saving schemes with partner merchants and agencies. Members save toward a goal item at a discounted price.","Each scheme states its partner, the item, the full price, the discounted target, the minimum deposit, the exit fee, the closing date for joining, and the target date.","A member can join a scheme only after Admin has approved the package for them.","A member may pay any amount at or above the minimum deposit until the discounted target is reached. A smaller final payment is allowed to complete the target.","Scheme payments are made by transfer with a receipt, and count only after Admin confirms them.","Scheme savings are kept apart from Thrift savings. They do not count toward the Thrift loan limit or the dividend.","A member who has fully paid the discounted target is a deserving member. Admin arranges handover of the item with the partner and records the date.","A member who leaves a scheme early receives their confirmed savings less the exit fee stated on the scheme, once Admin processes the exit.","No late-payment charge applies to scheme payments."]],
+["11. Saving schemes (CoopPOWER, CoopASSET, CoopPROPERTY)",["CoopPOWER, CoopASSET and CoopPROPERTY run as saving schemes with partner merchants and agencies. Members save toward a goal item at a discounted price.","Each scheme states its partner, the item, the full price, the discounted target, the minimum deposit, the exit fee, the closing date for joining, and the target date.","A member can join a scheme only after Admin has approved the package for them.","If Admin withdraws a package, members already in one of its schemes keep their savings and their place until the scheme ends.","A member may pay any amount at or above the minimum deposit until the discounted target is reached. A smaller final payment is allowed to complete the target.","Scheme payments are made by transfer with a receipt, and count only after Admin confirms them.","Scheme savings are kept apart from CoopSAVE savings. They do not count toward the loan limit or the dividend.","A member who has fully paid the discounted target is a deserving member. Admin arranges handover of the item with the partner and records the date.","A member who leaves a scheme early receives their confirmed savings less the exit fee stated on the scheme, once Admin processes the exit.","No late-payment charge applies to scheme payments."]],
 ["12. Payments to members and records",["Savings are not withdrawn on request while a member remains in the cooperative. They are returned when the member leaves the cooperative (section 8) or leaves a saving scheme (section 11).","All payments to members, including loan payouts, dividends and refunds, are remitted to the bank account the member gave at registration. Only Admin can change that account.","Each payment is prepared by one Admin and approved by a second Admin before it is paid. The Admin who prepares a payment cannot approve it.","A refund on leaving the cooperative is not paid while the member has a running loan, guarantees a running loan, or is still in a saving scheme. It cannot be more than the member's confirmed savings.","Every request, approval, payment and change to a member's records, including bank details, is kept in an audit record that cannot be edited or deleted through the app."]]
 ];
 
-let D={members:[],receipts:[],comments:[],loans:[],schemes:[],sm:[],payouts:[],exits:[],audit:[],nameById:{},names:{},cfg:{bank:'',adminWa:'',surplus:0},session:null};
+let D={members:[],receipts:[],comments:[],pub:{},loans:[],schemes:[],sm:[],payouts:[],exits:[],audit:[],nameById:{},names:{},cfg:{bank:'',adminWa:'',surplus:0},session:null};
 const S={auth:'in',tab:'home',edit:null,zoom:null,pass:null,rcpt:null};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isC=r=>!r.kind||r.kind==='contribution';
@@ -162,7 +162,6 @@ function divs(){const el=D.members.filter(m=>m.status==='active'&&elig(m).ok);co
 
 function termsHtml(){return TERMS.map(t=>`<details><summary>${t[0]}</summary><ul>${t[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}
 
-function setAuth(a){S.auth=a;S.pass=null;render()}
 function pickPass(el){const f=el.files[0];if(!f)return;img(f,500,d=>{S.pass=d;$('#pv').innerHTML=`<img src="${d}" style="width:100%;height:100%;object-fit:cover" alt="Passport preview">`})}
 function fail(t){$('#err').textContent=t}
 function stat(r){return r.status==='confirmed'?`<span class="tag2 t-ok">Confirmed</span>`:r.status==='rejected'?`<span class="tag2 t-bad">Rejected</span>`:`<span class="tag2 t-wait">Awaiting review</span>`}
@@ -320,6 +319,7 @@ async function loadAll(){
   D.payouts=PO.map(x=>({id:x.id,reg:rg(x.member_id),kind:x.kind,ref:x.ref_id,year:x.ref_year,amount:+x.amount,bank:x.bank_name,acct:x.account_number,acctName:x.account_name,status:x.status,note:x.note||'',reason:x.reason||'',by:x.proposed_by,at:Date.parse(x.proposed_at),appBy:x.approved_by,appAt:x.approved_at?Date.parse(x.approved_at):null,paidBy:x.paid_by,paidAt:x.paid_at?Date.parse(x.paid_at):null,paidOn:x.paid_on,ref2:x.reference||''}));
   D.exits=EX.map(x=>({id:x.id,reg:rg(x.member_id),status:x.status,note:x.note||'',at:Date.parse(x.requested_at)}));
   D.audit=AU.map(x=>({id:x.id,at:Date.parse(x.at),actor:x.actor,role:x.actor_role,table:x.table_name,op:x.op,row:x.row_id,ch:x.changes||{}}));
+  const PKR=await sb.from('packages').select('*');if(PKR.error)throw PKR.error;D.pub=Object.fromEntries((PKR.data||[]).map(x=>[x.id,x.published]));
   D.updated=Date.now();saveCache();
 }
 const chk=r=>{if(r.error)throw r.error;return r};
@@ -334,7 +334,7 @@ async function afterAuth(){
     const path=uid+'/passport.jpg',up=await sb.storage.from('passports').upload(path,await toBlob(pend.passport),{contentType:'image/jpeg'});
     if(up.error&&!/exist/i.test(up.error.message||''))throw up.error;
     prof=chk(await sb.from('profiles').insert({id:uid,name:pend.name,phone:pend.phone,whatsapp:pend.wa,plan:pend.plan,plan_amount:pend.amt||PLANS[pend.plan],bank_name:pend.bank,account_number:pend.acct,account_name:pend.acctName,passport_path:path,terms_version:TV,terms_accepted_at:new Date().toISOString()}).select().single()).data;
-    if(pend.pk&&pend.pk.length)chk(await sb.from('member_packages').insert(pend.pk.map(k=>({member_id:uid,package:k}))));
+    if(pend.pk&&pend.pk.length){try{chk(await sb.from('member_packages').insert(pend.pk.map(k=>({member_id:uid,package:k}))))}catch(e){}}
     S.welcome=prof.reg_no;localStorage.removeItem('coopsave.pending');
   }
   if(prof.status==='suspended'||prof.status==='exited'){await sb.auth.signOut();throw new Error(prof.status==='exited'?'This membership is closed. Contact Admin.':'This membership is suspended. Contact Admin.')}
@@ -428,17 +428,16 @@ function authView(){
   const a=S.auth;let f='';
   if(S.notice)return`<div class="auth"><div class="brand">Coop<b>SAVE</b></div><div class="stamp" style="margin-top:20px">${esc(S.notice)}</div><button class="btn" onclick="S.notice=null;render()">Go to sign in</button></div>`;
   if(a==='in')f=`<label for="se">Email</label><input id="se" type="email" autocomplete="username" autocapitalize="none"><label for="sp">Password</label><input id="sp" type="password" autocomplete="current-password"><div class="err" id="err"></div><button class="btn" onclick="signin()">Sign in</button><p style="text-align:center;margin-top:16px"><button class="lnk" onclick="forgot()">Forgot password?</button></p>`;
-  if(a==='join')f=`<label for="jn">Full name</label><input id="jn" autocomplete="name"><label for="jp">Phone number</label><input id="jp" type="tel" placeholder="0803 555 0147"><label class="cb"><input type="checkbox" id="jw" checked> This number is on WhatsApp</label><h3>Passport photo <span style="color:var(--red)">(required)</span></h3><p class="mute">A clear photo of your face, like a passport picture. Admin uses it to verify your membership.</p><div class="flex" style="justify-content:flex-start;gap:14px"><div class="pn" id="pv" style="width:96px;height:96px">No photo yet</div><label class="btn alt sm" for="jf" style="margin:0;cursor:pointer;color:var(--forest);font-size:15px">Take or choose photo</label><input type="file" id="jf" accept="image/*" onchange="pickPass(this)" style="display:none"></div><label for="je">Email</label><input id="je" type="email" autocapitalize="none"><label for="jx">Choose a password (6 or more characters)</label><input id="jx" type="password" autocomplete="new-password"><label for="jl">Saving category</label><select id="jl" onchange="fillAmt('jl','ja')"><option value="daily">Daily savings</option><option value="weekly">Weekly savings</option><option value="monthly" selected>Monthly savings</option></select><label for="ja">Amount each period</label><select id="ja">${amtOpts('monthly',10000)}</select><h3>Your bank account</h3><p class="mute">Loan payouts, dividends and refunds are paid into this account. Only Admin can change it later.</p><label for="jbk">Bank</label><input id="jbk" list="banks" autocomplete="off"><datalist id="banks">${BANKS.map(b=>`<option value="${b}">`).join('')}</datalist><label for="jac">Account number (10 digits)</label><input id="jac" inputmode="numeric" maxlength="10"><label for="jan">Account name</label><input id="jan"><label>Packages</label><label class="cb"><input type="checkbox" checked disabled> Thrift (included)</label>${PKG.filter(p=>p.id!=='thrift').map(p=>`<label class="cb"><input type="checkbox" class="jpk" value="${p.id}"> ${p.name} (needs Admin approval)</label>`).join('')}<h3>Terms and reference</h3>${termsHtml()}<label class="cb" style="margin-top:12px"><input type="checkbox" id="jt"> I have read and accept the terms</label><div class="err" id="err"></div><button class="btn" onclick="join()">Register</button>`;
+  if(a==='join')f=`<label for="jn">Full name</label><input id="jn" autocomplete="name"><label for="jp">Phone number</label><input id="jp" type="tel" placeholder="0803 555 0147"><label class="cb"><input type="checkbox" id="jw" checked> This number is on WhatsApp</label><h3>Passport photo <span style="color:var(--red)">(required)</span></h3><p class="mute">A clear photo of your face, like a passport picture. Admin uses it to verify your membership.</p><div class="flex" style="justify-content:flex-start;gap:14px"><div class="pn" id="pv" style="width:96px;height:96px">No photo yet</div><label class="btn alt sm" for="jf" style="margin:0;cursor:pointer;color:var(--forest);font-size:15px">Take or choose photo</label><input type="file" id="jf" accept="image/*" onchange="pickPass(this)" style="display:none"></div><label for="je">Email</label><input id="je" type="email" autocapitalize="none"><label for="jx">Choose a password (6 or more characters)</label><input id="jx" type="password" autocomplete="new-password"><label for="jl">Saving category</label><select id="jl" onchange="fillAmt('jl','ja')"><option value="daily">Daily savings</option><option value="weekly">Weekly savings</option><option value="monthly" selected>Monthly savings</option></select><label for="ja">Amount each period</label><select id="ja">${amtOpts('monthly',10000)}</select><h3>Your bank account</h3><p class="mute">Loan payouts, dividends and refunds are paid into this account. Only Admin can change it later.</p><label for="jbk">Bank</label><input id="jbk" list="banks" autocomplete="off"><datalist id="banks">${BANKS.map(b=>`<option value="${b}">`).join('')}</datalist><label for="jac">Account number (10 digits)</label><input id="jac" inputmode="numeric" maxlength="10"><label for="jan">Account name</label><input id="jan"><label>Packages</label><div id="jpkbox">${pkBoxHtml()}</div><h3>Terms and reference</h3>${termsHtml()}<label class="cb" style="margin-top:12px"><input type="checkbox" id="jt"> I have read and accept the terms</label><div class="err" id="err"></div><button class="btn" onclick="join()">Register</button>`;
   return`<div class="auth"><div class="brand">Coop<b>SAVE</b></div><p class="tag">Save together. Every naira on record.</p><div class="seg"><button class="${a==='in'?'on':''}" onclick="setAuth('in')">Sign in</button><button class="${a==='join'?'on':''}" onclick="setAuth('join')">Join</button></div>${f}</div>`;
 }
 function recoverView(){return`<div class="auth"><div class="brand">Coop<b>SAVE</b></div><h2 style="margin-top:20px">Set a new password</h2><label for="np">New password</label><input id="np" type="password" autocomplete="new-password"><div class="err" id="err"></div><button class="btn" onclick="setPw()">Save password</button></div>`}
 
-const PKG=[{id:'thrift',name:'Thrift',note:'Savings contributions, receipts and loans'},{id:'solar',name:'Solar package',note:''},{id:'land',name:'Assets · Land',note:''},{id:'equipment',name:'Assets · Equipment',note:''}];
-const pkName=id=>(PKG.find(p=>p.id===id)||{name:id}).name;
+const pkName=id=>(CATALOG.find(p=>p.id===id)||{name:id}).name;
 const tm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const offMsg='You\'re offline. Try again when you have a connection.';
 function loadCache(){try{const c=JSON.parse(localStorage.getItem('coopsave.cache')||'null');if(!c)return false;Object.assign(D,c.d);D.session=c.session;D.updated=c.ts;S.offline=true;return true}catch(e){return false}}
-function saveCache(){if(!D.session||D.session.role!=='member')return;try{localStorage.setItem('coopsave.cache',JSON.stringify({session:D.session,ts:Date.now(),d:{members:D.members.map(m=>({...m,passport:''})),receipts:D.receipts.map(r=>({...r,img:''})),comments:D.comments,loans:D.loans,schemes:D.schemes,sm:D.sm,payouts:D.payouts,exits:D.exits,cfg:D.cfg,names:D.names,pkreq:D.pkreq}}))}catch(e){}}
+function saveCache(){if(!D.session||D.session.role!=='member')return;try{localStorage.setItem('coopsave.cache',JSON.stringify({session:D.session,ts:Date.now(),d:{pub:D.pub,members:D.members.map(m=>({...m,passport:''})),receipts:D.receipts.map(r=>({...r,img:''})),comments:D.comments,loans:D.loans,schemes:D.schemes,sm:D.sm,payouts:D.payouts,exits:D.exits,cfg:D.cfg,names:D.names,pkreq:D.pkreq}}))}catch(e){}}
 async function run(fn,msg){if(S.offline||!navigator.onLine){toast(offMsg);return}if(busy)return;busy=true;try{await fn();await loadAll();if(msg)toast(msg);render()}catch(e){const t=(e&&e.message)||'Something went wrong';const el=$('#err');if(el)el.textContent=t;else toast(t);console.error(e)}finally{busy=false}}
 async function logout(){try{await sb.auth.signOut()}catch(e){}localStorage.removeItem('coopsave.cache');D.session=null;D.members=[];D.receipts=[];D.comments=[];D.loans=[];D.pkreq=[];D.schemes=[];D.sm=[];D.payouts=[];D.exits=[];D.audit=[];S.offline=false;S.auth='in';S.tab='home';S.welcome=null;render()}
 function zoom(id){const r=D.receipts.find(x=>x.id===id);if(!r.img){toast('Images need a connection');return}S.zoom=r.img;render()}
@@ -449,11 +448,6 @@ async function boot(){
   try{const r=await sb.auth.getSession();if(r.data.session&&!S.recover)await afterAuth();else render()}
   catch(e){if((!navigator.onLine||/fetch|network|timeout|load failed|offline/i.test(e.message||''))&&loadCache()){render();return}D.session=null;render();toast(e.message)}
 }
-function pkView(m){
-  const free=PKG.filter(p=>!m.pk[p.id]||m.pk[p.id]==='declined');
-  const tag=s=>s==='approved'?'<span class="tag2 t-ok">Approved</span>':s==='requested'?'<span class="tag2 t-wait">Awaiting approval</span>':s==='declined'?'<span class="tag2 t-bad">Declined</span>':'';
-  return`<h2>Packages</h2><p class="mute">Each member has one account, tied to one email. Ask for more packages here. Admin approves each request.</p>${PKG.map(p=>`<div class="card"><div class="flex"><div><b>${p.name}</b>${p.note?`<div class="mute">${p.note}</div>`:''}</div>${tag(m.pk[p.id])}</div></div>`).join('')}${schemesHtml(m)}${free.length?`<h3>Request access</h3>${free.map(p=>`<label class="cb"><input type="checkbox" class="pkc" value="${p.id}"> ${p.name}${m.pk[p.id]==='declined'?' (ask again)':''}</label>`).join('')}<div class="err" id="err"></div><button class="btn" onclick="requestPk()">Send request</button>`:`<p class="mute">You have access to every package.</p>`}`;
-}
 function requestPk(){
   const L=[...document.querySelectorAll('.pkc:checked')].map(x=>x.value);
   if(!L.length)return fail('Tick at least one package');
@@ -463,7 +457,7 @@ function setPkg(id,pkg,status){run(async()=>chk(await sb.from('member_packages')
 function mlist(){
   const q=(S.q||'').trim().toLowerCase(),L=D.members.filter(m=>!q||[m.name,m.reg,m.phone].join(' ').toLowerCase().includes(q));
   if(!L.length)return`<p class="mute">${D.members.length?'No member matches that search.':'No members yet. New members appear here as they register.'}</p>`;
-  return L.map(m=>{const ps=Object.entries(m.pk||{}).filter(x=>x[0]!=='thrift'||x[1]!=='approved');return`<div class="card" onclick="S.edit='${m.reg}';render()" style="cursor:pointer"><div class="flex"><div><b>${esc(m.name)}</b><div class="mute">${esc(m.reg)} · ${catLabel(m)} · ${esc(m.phone)}</div>${ps.length?`<div style="margin-top:4px">${ps.map(([k,v])=>`<span class="tag2 ${v==='approved'?'t-ok':v==='requested'?'t-wait':'t-bad'}" style="margin-right:4px">${pkName(k)}${v==='approved'?'':v==='requested'?' (pending)':' (declined)'}</span>`).join('')}</div>`:''}</div><span class="tag2 ${m.status==='active'?'t-ok':'t-bad'}">${m.status==='active'?'Active':'Suspended'}</span></div></div>`}).join('');
+  return L.map(m=>{const ps=Object.entries(m.pk||{}).filter(x=>x[0]!=='save'||x[1]!=='approved');return`<div class="card" onclick="S.edit='${m.reg}';render()" style="cursor:pointer"><div class="flex"><div><b>${esc(m.name)}</b><div class="mute">${esc(m.reg)} · ${catLabel(m)} · ${esc(m.phone)}</div>${ps.length?`<div style="margin-top:4px">${ps.map(([k,v])=>`<span class="tag2 ${v==='approved'?'t-ok':v==='requested'?'t-wait':'t-bad'}" style="margin-right:4px">${pkName(k)}${v==='approved'?'':v==='requested'?' (pending)':' (declined)'}</span>`).join('')}</div>`:''}</div><span class="tag2 ${m.status==='active'?'t-ok':'t-bad'}">${m.status==='active'?'Active':'Suspended'}</span></div></div>`}).join('');
 }
 function fl(){$('#ml').innerHTML=mlist()}
 function mbView(){
@@ -473,7 +467,7 @@ function mbView(){
     <label for="el">Saving category</label><select id="el" onchange="fillAmt('el','ea')">${['daily','weekly','monthly','yearly'].filter(k=>k!=='yearly'||m.plan==='yearly').map(k=>`<option value="${k}" ${k===m.plan?'selected':''}>${k}</option>`).join('')}</select><label for="ea">Amount each period</label><select id="ea">${amtOpts(m.plan,m.amt)}</select><label for="ebk">Bank</label><input id="ebk" value="${esc(m.bank)}"><label for="eac">Account number</label><input id="eac" inputmode="numeric" maxlength="10" value="${esc(m.acct)}"><label for="ean">Account name</label><input id="ean" value="${esc(m.acctName)}">
     <label for="es">Status</label><select id="es"><option value="active" ${m.status==='active'?'selected':''}>Active</option><option value="suspended" ${m.status==='suspended'?'selected':''}>Suspended</option></select>
     <div class="err" id="err"></div><button class="btn" onclick="saveM('${m.reg}')">Save changes</button>
-    <h3>Packages</h3>${PKG.map(p=>{const s=m.pk[p.id];return`<div class="card"><div class="flex"><b>${p.name}</b><span class="tag2 ${s==='approved'?'t-ok':s==='requested'?'t-wait':s==='declined'?'t-bad':''}">${s==='approved'?'Approved':s==='requested'?'Requested':s==='declined'?'Declined':'Not requested'}</span></div><div class="flex" style="justify-content:flex-start;margin-top:8px">${s!=='approved'?`<button class="btn sm" onclick="setPkg('${m.id}','${p.id}','approved')">Approve</button>`:''}${s!=='declined'&&p.id!=='thrift'?`<button class="btn alt sm" onclick="setPkg('${m.id}','${p.id}','declined')">${s==='approved'?'Remove access':'Decline'}</button>`:''}</div></div>`}).join('')}
+    <h3>Packages</h3>${REQ.map(p=>{const s=m.pk[p.id];return`<div class="card"><div class="flex"><b>${p.name}</b><span class="tag2 ${s==='approved'?'t-ok':s==='requested'?'t-wait':s==='declined'?'t-bad':''}">${s==='approved'?'Approved':s==='requested'?'Requested':s==='declined'?'Declined':'Not requested'}</span></div><div class="flex" style="justify-content:flex-start;margin-top:8px">${s!=='approved'?`<button class="btn sm" onclick="setPkg('${m.id}','${p.id}','approved')">Approve</button>`:''}${s!=='declined'?`<button class="btn alt sm" onclick="setPkg('${m.id}','${p.id}','declined')">${s==='approved'?'Remove access':'Decline'}</button>`:''}</div></div>`}).join('')}
     ${m.wa&&wa(m.phone)?`<a class="btn alt" href="${wa(m.phone,'Hello '+m.name+', this is CoopSAVE Admin. ')}" target="_blank" rel="noopener">Message on WhatsApp</a>`:''}`}
   const rq=D.pkreq;
   return`<h2>Members</h2><div class="flex mute"><span>${D.members.length} registered · updated ${tm(D.updated||Date.now())}</span><button class="lnk" onclick="exportCSV()">Export CSV</button></div><p class="mute" style="margin:4px 0 10px">This list refreshes by itself every 30 seconds.</p>
@@ -494,7 +488,7 @@ const smSaved=id=>D.receipts.filter(r=>r.sm===id&&r.status==='confirmed').reduce
 const smPend=id=>D.receipts.filter(r=>r.sm===id&&r.status==='pending').reduce((t,r)=>t+r.amount,0);
 const schemeOf=id=>D.schemes.find(s=>s.id===id);
 const mySm=m=>D.sm.filter(x=>x.reg===m.reg);
-const SPK=['solar','land','equipment'];
+const SPK=['power','asset','property'];
 const fee$=(s,saved)=>Math.round(saved*(100-s.fee))/100;
 const ymd=d=>d.toISOString().slice(0,10);
 function smCard(x){
@@ -511,8 +505,8 @@ function smCard(x){
 }
 function schemesHtml(m){
   const mine=mySm(m),today=ymd(new Date());
-  const open=D.schemes.filter(s=>s.status==='open'&&s.closes>=today&&!mine.some(x=>x.scheme===s.id)&&m.pk[s.pkg]==='approved');
-  const any=SPK.some(k=>m.pk[k]==='approved');
+  const open=D.schemes.filter(s=>s.status==='open'&&s.closes>=today&&!mine.some(x=>x.scheme===s.id)&&pubPk(s.pkg)&&m.pk[s.pkg]==='approved');
+  const any=SPK.some(k=>m.pk[k]==='approved'&&pubPk(k));
   if(!mine.length&&!open.length)return any?'<h3>Saving schemes</h3><p class="mute">No scheme is open for joining right now. New ones appear here.</p>':'';
   return(mine.length?'<h3>My saving schemes</h3>'+mine.map(smCard).join(''):'')+(open.length?'<h3>Open for joining</h3>'+open.map(s=>`<div class="card"><b>${esc(s.name)}</b><div class="mute">${esc(s.item)} · ${esc(s.partner)}</div><div class="mute">Discounted ${N(s.target)} (full price ${N(s.full)}). Minimum deposit ${N(s.min)}. Exit fee ${s.fee}%. Join by ${dt(s.closes)}. Target date ${dt(s.ends)}.</div><button class="btn sm" style="margin-top:8px" onclick="joinSm('${s.id}')">Join scheme</button></div>`).join(''):'');
 }
@@ -629,21 +623,62 @@ function alist(L){return L.length?L.map(a=>`<div class="card"><div class="flex">
 function fa(){const q=(S.aq||'').toLowerCase();$('#al').innerHTML=alist(D.audit.filter(a=>!q||(who(a.actor)+' '+a.table+' '+a.op+' '+auText(a)+' '+auSubject(a)).toLowerCase().includes(q)))}
 function exportAudit(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[['Time','Who','Role','Table','Action','Record','Changes']].concat(D.audit.map(a=>[new Date(a.at).toISOString(),who(a.actor),a.role,a.table,a.op,a.row,JSON.stringify(a.ch)]));const x=document.createElement('a');x.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));x.download='coopsave-audit.csv';x.click()}
 
+const CATALOG=[
+ {id:'save',name:'CoopSAVE',tag:'Flexible daily, weekly and monthly savings.',core:true,live:true},
+ {id:'credit',name:'CoopCREDIT',tag:'Affordable loans for personal and business needs.',core:true,live:true},
+ {id:'power',name:'CoopPOWER',tag:'Affordable solar power systems through flexible payment plans.',live:true},
+ {id:'asset',name:'CoopASSET',tag:'Acquire household appliances, equipment and other valuable assets conveniently.',live:true},
+ {id:'food',name:'CoopFOOD',tag:'Enjoy discounted foodstuffs through collective bulk purchasing.'},
+ {id:'trade',name:'CoopTRADE',tag:'Participate in profitable trading opportunities.'},
+ {id:'property',name:'CoopPROPERTY',tag:'Access collective land and property acquisition opportunities.',live:true},
+ {id:'welfare',name:'CoopWELFARE',tag:'Financial support during emergencies and challenging times.'},
+ {id:'education',name:'CoopEDUCATION',tag:'Educational financing and skills development opportunities.'},
+ {id:'enterprise',name:'CoopENTERPRISE',tag:'Participate in cooperative-owned business and investment ventures.'}];
+const REQ=CATALOG.filter(p=>!p.core);
+const pubPk=id=>!!(D.pub&&D.pub[id]);
+const REMUN=['Loan interest income.','Approved administrative fees.','CoopTRADE trading profits.','CoopPOWER rental income.','CoopASSET trading margins.','CoopENTERPRISE business profits.','Other approved service income.'];
+function pkBoxHtml(){
+  const L=REQ.filter(p=>pubPk(p.id));
+  return`<label class="cb"><input type="checkbox" checked disabled> CoopSAVE (included)</label>${L.map(p=>`<label class="cb"><input type="checkbox" class="jpk" value="${p.id}"> ${p.name} (needs Admin approval)</label>`).join('')}`;
+}
+async function loadPublic(){
+  try{const r=await sb.from('packages').select('id,published');if(r.error)throw r.error;D.pub=Object.fromEntries((r.data||[]).map(x=>[x.id,x.published]));const b=$('#jpkbox');if(b&&!D.session)b.innerHTML=pkBoxHtml()}catch(e){}
+}
+function setAuth(a){S.auth=a;S.pass=null;render();if(a==='join')loadPublic()}
+function loanVisible(m){return pubPk('credit')||D.loans.some(l=>l.reg===m.reg||l.g.some(g=>g.reg===m.reg))}
+function pkView(m){
+  const tag=s=>s==='approved'?'<span class="tag2 t-ok">Approved</span>':s==='requested'?'<span class="tag2 t-wait">Awaiting approval</span>':s==='declined'?'<span class="tag2 t-bad">Declined</span>':'';
+  const vis=CATALOG.filter(p=>pubPk(p.id)||(!p.core&&m.pk[p.id]==='approved'));
+  const free=REQ.filter(p=>pubPk(p.id)&&(!m.pk[p.id]||m.pk[p.id]==='declined'));
+  const cards=vis.map(p=>`<div class="card"><div class="flex"><div><b>${p.name}</b><div class="mute">${p.tag}</div></div>${p.core?'<span class="tag2 t-ok">Included</span>':pubPk(p.id)?tag(m.pk[p.id]):'<span class="tag2 t-wait">No longer offered</span>'}</div></div>`).join('');
+  return`<h2>Packages</h2><p class="mute">Each member has one account, tied to one email. These are the packages on offer. Admin approves each request.</p>${cards}${schemesHtml(m)}${free.length?`<h3>Request access</h3>${free.map(p=>`<label class="cb"><input type="checkbox" class="pkc" value="${p.id}"> ${p.name}${m.pk[p.id]==='declined'?' (ask again)':''}</label>`).join('')}<div class="err" id="err"></div><button class="btn" onclick="requestPk()">Send request</button>`:`<p class="mute" style="margin-top:12px">${REQ.some(p=>pubPk(p.id))?'You have asked for, or hold, every package on offer.':'More packages will appear here when Admin introduces them.'}</p>`}`;
+}
+function setPublished(id,on){
+  const p=CATALOG.find(x=>x.id===id);
+  if(!confirm(on?'Introduce '+p.name+' to members? They will see it and can ask for access.':'Withdraw '+p.name+' from members? It disappears from their view and nobody can join new schemes in it. Members already in a scheme keep their savings and progress.'))return;
+  run(async()=>chk(await sb.rpc('set_package_published',{p_id:id,p_on:on})),on?p.name+' introduced to members':p.name+' withdrawn from members');
+}
+function pgView(){
+  const cnt=id=>D.members.filter(m=>m.pk[id]==='approved').length,req=id=>D.members.filter(m=>m.pk[id]==='requested').length;
+  return`<h2>Packages</h2><p class="mute">The full CoopSAVE catalogue. Members see only the packages you introduce. You alone can introduce or withdraw a package.</p>${CATALOG.map(p=>{const on=pubPk(p.id);return`<div class="card"><div class="flex"><b>${p.name}</b><span class="tag2 ${on?'t-ok':'t-wait'}">${on?'Visible to members':'Hidden from members'}</span></div><div class="mute">${p.tag}</div>${p.core?'':`<div class="mute" style="margin-top:4px">${cnt(p.id)} approved · ${req(p.id)} waiting</div>`}${p.live?'':'<div class="mute" style="margin-top:4px">No in-app screens yet. Members can only register interest.</div>'}<div class="flex" style="justify-content:flex-start;margin-top:8px">${p.id==='save'?'<span class="mute">Base account. Always on.</span>':`<button class="btn ${on?'alt ':''}sm" onclick="setPublished('${p.id}',${!on})">${on?'Withdraw from members':'Introduce to members'}</button>`}</div></div>`}).join('')}<h3>Admin reference: sources of remuneration</h3><div class="card"><p>Executive remuneration and administrative expenses should be financed from legitimately available operating income, such as:</p><ul style="margin:0 0 10px;padding-left:18px">${REMUN.map(x=>`<li>${x}</li>`).join('')}</ul><p style="margin:0"><b>Members' withdrawable savings should not be used as income for paying executive allowances.</b></p><p class="mute" style="margin:8px 0 0">Shown to Admin only.</p></div>`;
+}
+
 function gateView(m){return`<header><span class="brand sm">Coop<b>SAVE</b></span><span class="who"><button class="lnk" onclick="logout()">Sign out</button></span></header><main><h2>Terms updated</h2><p class="mute">Loans and late charges are now part of the terms. Read them and accept to continue.</p>${termsHtml()}<label class="cb" style="margin-top:12px"><input type="checkbox" id="gt"> I have read and accept the terms</label><div class="err" id="err"></div><button class="btn" onclick="acceptT()">Accept and continue</button></main>`}
 function render(){
   const app=$('#app');
   if(S.recover){app.innerHTML=recoverView();return}
   if(!D.session){app.innerHTML=authView();return}
   if(D.session.role==='admin'){
-    const v={ov:ovView,rc:rcView,ln:lnView,sc:scView,po:poView,au:auView,mb:mbView,dv:dvView,qr:qrView};
+    const v={ov:ovView,rc:rcView,ln:lnView,sc:scView,pg:pgView,po:poView,au:auView,mb:mbView,dv:dvView,qr:qrView};
     if(!v[S.tab])S.tab='ov';
-    app.innerHTML=shell(v[S.tab](),(()=>{const c=adminCounts();return[['ov','Overview'],['rc','Receipts',c.rc],['ln','Loans',c.ln],['mb','Members',c.mb],['sc','Schemes',c.sc],['dv','Dividend'],['po','Payouts',c.po],['qr','Queries',c.qr],['au','Audit']]})(),'Admin');return;
+    app.innerHTML=shell(v[S.tab](),(()=>{const c=adminCounts();return[['ov','Overview'],['rc','Receipts',c.rc],['ln','Loans',c.ln],['mb','Members',c.mb],['sc','Schemes',c.sc],['pg','Packages'],['dv','Dividend'],['po','Payouts',c.po],['qr','Queries',c.qr],['au','Audit']]})(),'Admin');return;
   }
   const m=me();if(!m){logout();return}
   if((m.terms.v||1)<TV){app.innerHTML=gateView(m);return}
+  const lv=loanVisible(m);if(!lv&&S.tab==='loan')S.tab='home';
   const v={home:homeView,pay:payView,loan:loanView,acct:acctView,pk:pkView,terms:termsView};
   if(!v[S.tab])S.tab='home';
-  app.innerHTML=shell(v[S.tab](m),[['home','Home'],['pay','Pay'],['loan','Loan'],['acct','Account'],['pk','Packages'],['terms','Terms']],m.name.split(' ')[0]);
+  app.innerHTML=shell(v[S.tab](m),[['home','Home'],['pay','Pay'],...(lv?[['loan','Loan']]:[]),['acct','Account'],['pk','Packages'],['terms','Terms']],m.name.split(' ')[0]);
   if(S.tab!=='home')S.welcome=null;
 }
 boot();
